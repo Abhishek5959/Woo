@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WOOFi Pro Quiz</title>
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0d0d0d;
+    color: #f5f5f5;
+    margin: 0;
+    padding: 0;
+  }
+  .quiz-container {
+    max-width: 600px;
+    margin: 60px auto;
+    background: #1a1a1a;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.6);
+  }
+  h1 {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+  .question {
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  .options button {
+    display: block;
+    width: 100%;
+    background: #222;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 6px 0;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .options button:hover {
+    background: #333;
+  }
+  .options button.correct {
+    background: #2e7d32;
+  }
+  .options button.wrong {
+    background: #b71c1c;
+  }
+  .next-btn {
+    background: #0066ff;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+  }
+  .next-btn:hover {
+    background: #0052cc;
+  }
+  .score-area {
+    text-align: center;
+    margin-top: 30px;
+  }
+  .share-btn {
+    background: #1d9bf0;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: #999;
+  }
+  .footer a {
+    color: #1d9bf0;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>WOOFi Pro Quiz</h1>
+  <div id="quiz">
+    <div id="question" class="question"></div>
+    <div id="options" class="options"></div>
+    <button id="next-btn" class="next-btn" style="display:none;">Next</button>
+  </div>
+  <div class="score-area" id="score-area" style="display:none;">
+    <h2>Your Score: <span id="score"></span>/10 🎯</h2>
+    <button class="share-btn" id="share-btn">Share on X</button>
+  </div>
+  <div class="footer">
+    Created by <a href="https://x.com/_owletto" target="_blank">@_owletto</a>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  { q: "What type of platform is WOOFi Pro?", 
+    options: ["Spot order-book CEX","Order-book perpetual DEX","Swap aggregator","Futures exchange"], 
+    answer: 1 },
+  { q: "What is the maximum leverage on WOOFi Pro?", 
+    options: ["10×","20×","50×","100×"], 
+    answer: 3 },
+  { q: "Which margin mode does WOOFi Pro use?", 
+    options: ["Isolated only","Cross only","Hybrid (both)","No margin"], 
+    answer: 1 },
+  { q: "What’s the key benefit of perpetual futures?", 
+    options: ["Leveraged long/short without expiry","Completely risk-free","Higher liquidity","No collateral"], 
+    answer: 0 },
+  { q: "How many signature requests to start trading?", 
+    options: ["None","One","Two","Three"], 
+    answer: 2 },
+  { q: "What login options does WOOFi Pro offer?", 
+    options: ["Wallet only","Email only","Email/social + wallet","Institutional only"], 
+    answer: 2 },
+  { q: "What happens to unrealized PnL on open trades?", 
+    options: ["Converted to WOO","Added/subtracted from margin","Calculated at closing","Paid daily"], 
+    answer: 1 },
+  { q: "Which asset is used for collateral and settlement?", 
+    options: ["ETH","BTC","USDC","WOO"], 
+    answer: 2 },
+  { q: "How to get lower fees on WOOFi Pro?", 
+    options: ["Stake WOO or trade more","Refer users","Use market orders","Keep old account"], 
+    answer: 0 },
+  { q: "What describes WOOFi Pro’s custody model?", 
+    options: ["Fully custodial","Non-custodial, CEX-like","Hybrid custody","Institutional only"], 
+    answer: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const scoreArea = document.getElementById("score-area");
+const scoreEl = document.getElementById("score");
+const shareBtn = document.getElementById("share-btn");
+
+function loadQuestion() {
+  const qData = quizData[currentQuestion];
+  questionEl.innerText = qData.q;
+  optionsEl.innerHTML = "";
+  qData.options.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.addEventListener("click", () => selectOption(index));
+    optionsEl.appendChild(btn);
+  });
+}
+function selectOption(selectedIndex) {
+  const qData = quizData[currentQuestion];
+  const buttons = optionsEl.querySelectorAll("button");
+  buttons.forEach((btn, index) => {
+    btn.disabled = true;
+    if (index === qData.answer) btn.classList.add("correct");
+    else if (index === selectedIndex) btn.classList.add("wrong");
+  });
+  if (selectedIndex === qData.answer) score++;
+  nextBtn.style.display = "block";
+}
+nextBtn.addEventListener("click", () => {
+  currentQuestion++;
+  if (currentQuestion < quizData.length) {
+    loadQuestion();
+    nextBtn.style.display = "none";
+  } else {
+    showScore();
+  }
+});
+function showScore() {
+  document.getElementById("quiz").style.display = "none";
+  scoreArea.style.display = "block";
+  scoreEl.innerText = score;
+}
+shareBtn.addEventListener("click", () => {
+  const text = `I just scored ${score}/10 on the WOOFi Pro Quiz ⚡\nCreated by @_owletto\nTry it yourself!`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  window.open(shareUrl, "_blank");
+});
+loadQuestion();
+</script>
+</body>
+  </html>
